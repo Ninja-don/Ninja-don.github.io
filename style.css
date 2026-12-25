@@ -1,11 +1,14 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap');
 
 :root {
-    --bg-color: #f4f8f7;
-    --surface-color: rgba(255, 255, 255, 0.88);
+    --bg-color:#f5f7fa;
+    --surface-color:#faf9f6; /* rgba(255, 255, 255, 0.88);*/
     --surface-solid: #ffffff;
     --text-primary: #0d2530;
+    --btn-primary: #fffff0;
     --text-secondary: #4e6973;
+
+    --card-bg-color:#e3f1eb;
 
     --emerald: #0f9d76;
     --sapphire: #1565c0;
@@ -26,11 +29,7 @@
 }
 
 body {
-    background:
-        radial-gradient(circle at 12% 0%, rgba(15, 157, 118, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(21, 101, 192, 0.15), transparent 44%),
-        radial-gradient(circle at 55% 100%, rgba(212, 168, 67, 0.12), transparent 48%),
-        var(--bg-color);
+    background: var(--bg-color);
     color: var(--text-primary);
     line-height: 1.55;
     padding-bottom: 4.5rem;
@@ -38,7 +37,7 @@ body {
 }
 
 .container {
-    max-width: 1140px;
+    max-width: auto;
     margin: 0 auto;
     padding: 0 1.75rem;
 }
@@ -171,13 +170,13 @@ body {
 
 .paper-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 1.35rem;
 }
 
 /* Cards */
 .paper-card {
-    background: linear-gradient(180deg, #ffffff 0%, #f9fcfb 100%);
+    background:var(--card-bg-color);  /*linear-gradient(180deg, #ffffff 0%, #f9fcfb 100%);*/
     border: 1px solid var(--border-color);
     border-radius: var(--radius);
     padding: 1.4rem;
@@ -239,7 +238,7 @@ body {
 
 .btn-view {
     background: linear-gradient(135deg, var(--sapphire), var(--emerald));
-    color: #ffffff;
+    color: var(--btn-primary);
     box-shadow: 0 6px 14px -6px rgba(15, 157, 118, 0.6);
 }
 
@@ -249,8 +248,9 @@ body {
 }
 
 .btn-download {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
     background-color: #f2f7f6;
-    color: var(--text-primary);
+    color: var(--btn-primary);
     border: 1px solid var(--border-strong);
 }
 

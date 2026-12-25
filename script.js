@@ -1,160 +1,138 @@
-// ==========================================
-// DATA: Add new semesters or PDFs right here
-// ==========================================
-const questionPapers = {
-    "1st Sem": [
-        "Business Quantitative Analysis.pdf",
-        "Corporate Law.pdf",
-        "Environmental Science.pdf",
-        "Financial Accounting.pdf",
-        "General English-1.pdf",
-        "Kannada-1.pdf",
-        "Modern Marketing-2025.pdf",
-        "Modern Marketing-2026.pdf"
-      ],
-      "2nd Sem": [
-        "Advanced Financial Accounting.pdf",
-        "Business Data Analysis.pdf",
-        "Computer Accounting and Tally Prime.pdf",
-        "English.pdf",
-        "Human Resource Management.pdf",
-        "Kannada.pdf",
-        "Modern Banking.pdf"
-      ],
-      "3rd Sem": [
-        "Corporate Accounting.pdf",
-        "Digital Entrepreneurship.pdf",
-        "English.pdf",
-        "Financial Literacy for Bharath.pdf",
-        "Financial Management.pdf",
-        "Fundamentals of Costing.pdf",
-        "Indian Constitutional Values-1.pdf",
-        "Kannada Bhasha Patya.pdf"
-      ],
-    "4th Sem": [
-        "Advanced Corporate Accounting.pdf",
-        "Costing Methods.pdf",
-        "Digital Marketing.pdf",
-        "General English-4.pdf",
-        "Indian Constitutional Values 2.pdf",
-        "Kannada-4.pdf",
-        "Soft Skills For Business.pdf"
-    ],
-    "5th Sem": [
-        "Accounting for Special Eintities.pdf",
-        "Business Regulations.pdf",
-        "Cost Management.pdf",
-        "Direct Taxation-1.pdf",
-        "Goods and Service Tax.pdf",
-        "Indian Accounting Standards-1.pdf",
-        "TDS and ITR Filing.pdf"
-    ],
-    // To add 6th Sem later, uncomment below:
-    /*
-    "6th Sem": [
-        "Subject Name.pdf"
-    ]
-    */
-};
+async function dataFromJson() {
+  const response = await fetch("./questionPapers.json");
 
-// State
-let activeSemester = "All";
-let searchQuery = "";
+  if (!response.ok) {
+    throw new Error(`Could not load questionPapers.json: ${response.status}`);
+  }
 
-// DOM Elements
-const filterButtonsContainer = document.getElementById("filterButtons");
-const galleryContainer = document.getElementById("galleryContainer");
-const searchInput = document.getElementById("searchInput");
+  const questionPapers = await response.json();
 
-// Initialize filter buttons
-function renderFilters() {
+  let activeSemester = "All";
+  let searchQuery = "";
+
+  const filterButtonsContainer = document.getElementById("filterButtons");
+  const galleryContainer = document.getElementById("galleryContainer");
+  const searchInput = document.getElementById("searchInput");
+
+  if (!filterButtonsContainer || !galleryContainer || !searchInput) {
+    throw new Error("Could not find #filterButtons, #galleryContainer, or #searchInput in the HTML.");
+  }
+
+  function renderFilters() {
     const semesters = ["All", ...Object.keys(questionPapers)];
-    filterButtonsContainer.innerHTML = "";
+    filterButtonsContainer.replaceChildren();
 
     semesters.forEach(sem => {
-        const btn = document.createElement("button");
-        btn.className = `filter-btn ${sem === activeSemester ? "active" : ""}`;
-        btn.textContent = sem;
-        btn.addEventListener("click", () => {
-            activeSemester = sem;
-            renderFilters();
-            renderGallery();
-        });
-        filterButtonsContainer.appendChild(btn);
-    });
-}
+      const btn = document.createElement("button");
+      btn.className = `filter-btn ${sem === activeSemester ? "active" : ""}`;
+      btn.textContent = sem;
 
-// Render the question paper cards
-function renderGallery() {
-    galleryContainer.innerHTML = "";
+      btn.addEventListener("click", () => {
+        activeSemester = sem;
+        renderFilters();
+        renderGallery();
+      });
+
+      filterButtonsContainer.appendChild(btn);
+    });
+  }
+
+  function renderGallery() {
+    galleryContainer.replaceChildren();
     let totalShown = 0;
 
     Object.entries(questionPapers).forEach(([semester, files]) => {
-        // Filter by selected semester button
-        if (activeSemester !== "All" && activeSemester !== semester) return;
+      if (activeSemester !== "All" && activeSemester !== semester) return;
 
-        // Filter by search input
-        const filteredFiles = files.filter(file =>
-            file.toLowerCase().includes(searchQuery.toLowerCase())
-        );
+      const filteredFiles = files.filter(file =>
+        file.toLowerCase().includes(searchQuery.toLowerCase())
+      );
 
-        if (filteredFiles.length === 0) return;
+      if (filteredFiles.length === 0) return;
+      totalShown += filteredFiles.length;
 
-        totalShown += filteredFiles.length;
+      const section = document.createElement("section");
+      section.className = "semester-section";
 
-        // Create semester section
-        const section = document.createElement("section");
-        section.className = "semester-section";
+      const title = document.createElement("h2");
+      title.className = "semester-title";
 
-        const title = document.createElement("h2");
-        title.className = "semester-title";
-        title.innerHTML = `
-            <span>${semester}</span>
-            <span class="paper-count">${filteredFiles.length} ${filteredFiles.length === 1 ? "Paper" : "Papers"}</span>
-        `;
-        section.appendChild(title);
+      const semesterName = document.createElement("span");
+      semesterName.textContent = semester;
 
-        // Create grid
-        const grid = document.createElement("div");
-        grid.className = "paper-grid";
+      const count = document.createElement("span");
+      count.className = "paper-count";
+      count.textContent =
+        `${filteredFiles.length} ${filteredFiles.length === 1 ? "Paper" : "Papers"}`;
 
-        filteredFiles.forEach(filename => {
-            // Remove .pdf extension for cleaner display
-            const displayName = filename.replace(/\.pdf$/i, "");
-            // Encode folder and file names for safe URLs
-            const filePath = `${encodeURIComponent(semester)}/${encodeURIComponent(filename)}`;
+      title.append(semesterName, count);
+      section.appendChild(title);
 
-            const card = document.createElement("article");
-            card.className = "paper-card";
-            card.innerHTML = `
-                <div class="card-header">
-                    <span class="pdf-badge">PDF</span>
-                    <h3 class="card-title">${displayName}</h3>
-                </div>
-                <div class="card-actions">
-                    <a href="${filePath}" target="_blank" rel="noopener" class="btn btn-view">View</a>
-                    <a href="${filePath}" download="${filename}" class="btn btn-download">Download</a>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
+      const grid = document.createElement("div");
+      grid.className = "paper-grid";
 
-        section.appendChild(grid);
-        galleryContainer.appendChild(section);
+      filteredFiles.forEach(filename => {
+        const filePath =
+          `${encodeURIComponent(semester)}/${encodeURIComponent(filename)}`;
+
+        const card = document.createElement("article");
+        card.className = "paper-card";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const badge = document.createElement("span");
+        badge.className = "pdf-badge";
+        badge.textContent = "PDF";
+
+        const name = document.createElement("h3");
+        name.className = "card-title";
+        name.textContent = filename.replace(/\.pdf$/i, "");
+
+        header.append(badge, name);
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const view = document.createElement("a");
+        view.href = filePath;
+        view.target = "_blank";
+        view.rel = "noopener";
+        view.className = "btn btn-view";
+        view.textContent = "View";
+
+        const download = document.createElement("a");
+        download.href = filePath;
+        download.download = filename;
+        download.className = "btn btn-download";
+        download.textContent = "Download";
+
+        actions.append(view, download);
+        card.append(header, actions);
+        grid.appendChild(card);
+      });
+
+      section.appendChild(grid);
+      galleryContainer.appendChild(section);
     });
 
-    // Show message if nothing matches the search
     if (totalShown === 0) {
-        galleryContainer.innerHTML = `<div class="empty-state">No question papers found matching "${searchQuery}".</div>`;
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = `No question papers found matching "${searchQuery}".`;
+      galleryContainer.appendChild(empty);
     }
+  }
+
+  searchInput.addEventListener("input", event => {
+    searchQuery = event.target.value.trim();
+    renderGallery();
+  });
+
+  renderFilters();
+  renderGallery();
 }
 
-// Search event listener
-searchInput.addEventListener("input", (e) => {
-    searchQuery = e.target.value.trim();
-    renderGallery();
+dataFromJson().catch(error => {
+  console.error(error);
 });
-
-// Initial load
-renderFilters();
-renderGallery();
